@@ -10,6 +10,4 @@ A standalone, mobile-first (390px) frontend prototype for vertical lift operatio
 - **Maintenance Mode:** Locks normal dispatch with clear status banners.
 - **Accessibility:** Large-text senior mode, high contrast, reduced motion, English/Tamil toggle, voice commands with tap fallback, spoken feedback, ARIA labels, keyboard navigation, >=48px touch targets, and a first-time guide.
 
-## Running Locally
-Open `index.html` directly in a browser or serve the folder with any static server.
 
