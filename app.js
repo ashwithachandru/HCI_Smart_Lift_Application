@@ -1,740 +1,571 @@
 (() => {
   const floorLabel = (f) => (f === 0 ? "G" : String(f));
 
+  const MAX_WEIGHT_KG = 600;
+  const MAX_PASSENGERS = 8;
+  const TRAVEL_SEC_PER_FLOOR = 3;
+  const STOP_DURATION_SEC = 5;
+  const DOOR_OP_SEC = 4;
+
+  // Configured emergency destination (empty in web prototype — never fakes a connection)
+  const EMERGENCY_CONFIG = {
+    phoneNumber: "",
+    serviceEndpoint: ""
+  };
+
   const I18N = {
     en: {
       appTitle: "Smart Lift",
-      appSubtitle: "Accessible Spatial Console",
-      sosShort: "SOS",
-      currentFloor: "Current Floor",
-      statusIdle: "Idle",
-      statusUp: "Moving Up",
-      statusDown: "Moving Down",
-      statusDoorOpen: "Door Open",
-      statusMaint: "Maintenance",
+      statusAvailable: "Available",
+      statusOverload: "Overloaded",
+      statusUnavailable: "Unavailable",
+      currentFloor: "Floor",
+      direction: "Direction",
+      dirIdle: "Idle",
+      dirUp: "Up",
+      dirDown: "Down",
+      motionState: "Status",
+      stateMoving: "Moving",
+      stateStopped: "Stopped",
       doors: "Doors",
-      doorClosed: "Closed",
-      doorOpen: "Open",
-      selectFloorTitle: "Destinations",
-      clearQueue: "Clear",
-      callUp: "Up",
-      callDown: "Down",
-      openDoor: "Open",
-      closeDoor: "Close",
-      voiceAssistBtn: "Voice Commands & Tap Assist",
-      statusTitle: "Live Lift View",
-      shaftHint: "Tap floor or drag cab",
-      direction: "Status",
-      eta: "ETA",
-      back: "Back",
-      emgTitle: "Emergency SOS",
-      emgSub: "Press and hold for 1.5 seconds to connect to Building Control.",
-      holdSos: "Hold SOS",
-      emgConnected: "Control Room Connected",
-      endCall: "End Simulated Call",
-      settingsTitle: "Accessibility & Settings",
+      doorClosed: "Door Closed",
+      doorOpen: "Door Open",
+      doorOpening: "Door Opening",
+      doorClosing: "Door Closing",
+      doorUnavailable: "Door Operation Unavailable",
+      capacityTitle: "Automatic Load & Count",
+      detectedWeight: "Weight",
+      passengersLabel: "Passengers",
+      remainingCap: "Remaining",
+      selectDestTitle: "Select Destination Floors",
+      tapToRequest: "Tap floor to request",
+      openDoor: "Open Door",
+      closeDoor: "Close Door",
+      doorOpeningVoice: "The lift door is opening.",
+      doorOpenVoice: "The lift door is open.",
+      doorClosingVoice: "The lift door is closing.",
+      doorClosedVoice: "The lift door is closed.",
+      doorFailVoice: "Door operation unavailable. Please try again.",
+      emergencyCallBtn: "Emergency Call",
+      settingsTitle: "Settings & Accessibility",
       language: "Language",
+      tamilVoiceMissing: "Tamil speech voice (ta-IN) is unavailable on this device.",
       spokenFeedback: "Voice Announcements",
-      speechSpeed: "Speech Speed",
-      speedSlow: "Slow",
-      speedNormal: "Normal",
-      speedFast: "Comfortable",
       seniorMode: "Large-Text Senior Mode",
       highContrast: "High Contrast Mode",
       reducedMotion: "Reduced Motion",
-      maintenanceMode: "Maintenance Mode",
-      voiceCommands: "Voice Commands & Tap Alternatives",
-      quickGuide: "First-Time Quick Guide",
-      navControl: "Console",
-      navShaft: "Live Lift",
-      navSettings: "Settings",
-      voiceTitle: "Voice & Tap Assist",
-      voiceHint: "Tap Mic and speak, or use any tap alternative below:",
-      startListening: "Start Listening",
-      guide1: "Use the large floor buttons or the left building spine to select any floor (G–8).",
-      guide2: "Slow, uninterrupted voice announcements confirm every selection, movement, and arrival.",
-      guide3: "Safety Lock: The lift never moves while doors are open.",
-      guide4: "Open Settings for Speech Speed, Tamil, Senior Mode, and High Contrast Mode.",
-      gotIt: "Get Started",
-      // Natural spoken & banner sentences
-      appReady: "Smart Lift console ready. Current floor, ground floor.",
-      msgDoorLock: "The doors are open. Please close the doors before moving.",
-      msgMaintLock: "The lift is in maintenance mode.",
-      msgDoorsOpened: "The doors are now open.",
-      msgDoorsClosed: "The doors are now closed.",
-      msgMaintOn: "Maintenance mode has been activated.",
-      msgMaintOff: "Maintenance mode has been turned off.",
-      msgEmgActive: "Emergency assistance has been activated. Control room connected.",
-      msgEmgEnded: "Emergency call ended.",
-      msgMovingUp: "The lift is moving up.",
-      msgMovingDown: "The lift is moving down.",
-      msgQueueCleared: "Pending floor selections cleared.",
-      msgSpeedChanged: (label) => `Speech speed set to ${label}.`,
-      tamilVoiceMissing: "Tamil speech voice (ta-IN) is unavailable on this browser/device. Tamil text remains on screen.",
-      useEnglishSpeech: "Use English Voice Fallback",
-      englishFallbackOn: "English voice fallback enabled for announcements.",
-      langSwitched: "English language selected.",
-      selectedText: (f) => (f === 0 ? "Ground floor has been selected." : `Floor ${f} has been selected.`),
-      arrivedText: (f) => (f === 0 ? "The lift has arrived at the ground floor." : `The lift has arrived. Floor ${f}.`),
-      currentFloorText: (f) => (f === 0 ? "Current floor is ground floor." : `Current floor is Floor ${f}.`)
+      maintenanceMode: "Maintenance / Fault Mode",
+      warnOverload: "OVERLOADED – PLEASE REDUCE THE LOAD.",
+      warnPaxLimit: "MAXIMUM PASSENGER LIMIT EXCEEDED.",
+      msgPaxMax: "Maximum passenger capacity reached – 8 persons.",
+      msgWeightMax: "Maximum capacity reached",
+      msgNearMax: "Near maximum capacity",
+      msgUnavailable: "LIFT TEMPORARILY UNAVAILABLE.",
+      msgEmgNoConfig: "Emergency destination is not configured in this web prototype. Configure a valid phone number or control-room endpoint.",
+      msgEmgConnecting: "CONNECTING TO THE MAINTENANCE TEAM",
+      reqFailedVoice: "Floor request unsuccessful. Please try again.",
+      unavailVoice: "The lift is temporarily unavailable.",
+      selectedVoice: (f) => (f === 0 ? "Ground floor has been selected." : `Floor ${f} has been selected.`),
+      selectedStatus: (f) => (f === 0 ? "Destination Ground floor selected." : `Destination Floor ${f} selected.`),
+      arrivedText: (f) => (f === 0 ? "The lift has arrived at the ground floor." : `The lift has arrived at Floor ${f}.`)
     },
     ta: {
       appTitle: "ஸ்மார்ட் லிஃப்ட்",
-      appSubtitle: "அணுகக்கூடிய லிஃப்ட் கட்டுப்பாடு",
-      sosShort: "SOS",
-      currentFloor: "தற்போதைய தளம்",
-      statusIdle: "நிறுத்தம்",
-      statusUp: "மேலே செல்கிறது",
-      statusDown: "கீழே செல்கிறது",
-      statusDoorOpen: "கதவு திறந்துள்ளது",
-      statusMaint: "பராமரிப்பு",
+      statusAvailable: "தயார்",
+      statusOverload: "அதிக எடை",
+      statusUnavailable: "கிடைக்காது",
+      currentFloor: "தளம்",
+      direction: "திசை",
+      dirIdle: "நிறுத்தம்",
+      dirUp: "மேலே",
+      dirDown: "கீழே",
+      motionState: "நிலை",
+      stateMoving: "நகர்கிறது",
+      stateStopped: "நிறுத்தப்பட்டது",
       doors: "கதவுகள்",
-      doorClosed: "மூடியது",
-      doorOpen: "திறந்தது",
-      selectFloorTitle: "தளங்கள்",
-      clearQueue: "அழி",
-      callUp: "மேலே",
-      callDown: "கீழே",
-      openDoor: "திற",
-      closeDoor: "மூடு",
-      voiceAssistBtn: "குரல் கட்டளை & உதவி",
-      statusTitle: "நேரடி லிஃப்ட்",
-      shaftHint: "தளத்தைத் தட்டு / இழு",
-      direction: "நிலை",
-      eta: "நேரம்",
-      back: "பின்",
-      emgTitle: "அவசர SOS",
-      emgSub: "கட்டுப்பாட்டு அறையுடன் இணைய 1.5 வினாடி அழுத்திப் பிடிக்கவும்.",
-      holdSos: "SOS அழுத்து",
-      emgConnected: "கட்டுப்பாட்டு அறை இணைக்கப்பட்டது",
-      endCall: "அழைப்பை முடிக்கவும்",
-      settingsTitle: "அணுகல்தன்மை & அமைப்புகள்",
+      doorClosed: "கதவு மூடியது",
+      doorOpen: "கதவு திறந்தது",
+      doorOpening: "கதவு திறக்கிறது",
+      doorClosing: "கதவு மூடுகிறது",
+      doorUnavailable: "கதவு இயக்கம் கிடைக்காது",
+      capacityTitle: "தானியங்கி எடை & எண்ணிக்கை",
+      detectedWeight: "எடை",
+      passengersLabel: "பயணிகள்",
+      remainingCap: "மீதமுள்ளது",
+      selectDestTitle: "செல்ல வேண்டிய தளங்கள்",
+      tapToRequest: "தளத்தைத் தட்டவும்",
+      openDoor: "கதவு திற",
+      closeDoor: "கதவு மூடு",
+      doorOpeningVoice: "மின்தூக்கி கதவு திறக்கிறது.",
+      doorOpenVoice: "மின்தூக்கி கதவு திறந்துள்ளது.",
+      doorClosingVoice: "மின்தூக்கி கதவு மூடுகிறது.",
+      doorClosedVoice: "மின்தூக்கி கதவு மூடப்பட்டுள்ளது.",
+      doorFailVoice: "கதவு இயக்கம் கிடைக்காது. மீண்டும் முயற்சிக்கவும்.",
+      emergencyCallBtn: "அவசர அழைப்பு",
+      settingsTitle: "அமைப்புகள்",
       language: "மொழி",
+      tamilVoiceMissing: "இந்த சாதனத்தில் தமிழ் குரல் (ta-IN) இல்லை.",
       spokenFeedback: "குரல் அறிவிப்புகள்",
-      speechSpeed: "பேச்சு வேகம்",
-      speedSlow: "மெதுவாக",
-      speedNormal: "சாதாரணம்",
-      speedFast: "வசதியானது",
       seniorMode: "பெரிய எழுத்து முறை",
       highContrast: "உயர் மாறுபாடு",
       reducedMotion: "குறைந்த அசைவு",
-      maintenanceMode: "பராமரிப்பு முறை",
-      voiceCommands: "குரல் கட்டளைகள்",
-      quickGuide: "விரைவு வழிகாட்டி",
-      navControl: "கட்டுப்பாடு",
-      navShaft: "லிஃப்ட்",
-      navSettings: "அமைப்புகள்",
-      voiceTitle: "குரல் & தட்டு உதவி",
-      voiceHint: "மைக் தட்டவும் அல்லது கீழே உள்ளதைத் தேர்ந்தெடுக்கவும்:",
-      startListening: "கேட்கத் தொடங்கு",
-      guide1: "G–8 தளங்களில் ஒன்றைத் தேர்ந்தெடுக்க பெரிய பொத்தான்களைத் தட்டவும்.",
-      guide2: "ஒவ்வொரு நிறுத்தமும் தெளிவான குரலில் அறிவிக்கப்படும்.",
-      guide3: "பாதுகாப்பு: கதவு திறந்திருக்கும் போது லிஃப்ட் நகராது.",
-      guide4: "வேகம், தமிழ், உயர் மாறுபாடு ஆகியவற்றிற்கு அமைப்புகளுக்குச் செல்லவும்.",
-      gotIt: "தொடங்கு",
-      appReady: "ஸ்மார்ட் லிஃப்டிற்கு வரவேற்கிறோம்.",
-      msgDoorLock: "கதவு திறந்துள்ளது. நகர்வதற்கு முன் கதவை மூடவும்.",
-      msgMaintLock: "மின்தூக்கி பராமரிப்பு முறையில் உள்ளது.",
-      msgDoorsOpened: "கதவுகள் திறக்கப்படுகின்றன.",
-      msgDoorsClosed: "கதவுகள் மூடப்படுகின்றன.",
-      msgMaintOn: "பராமரிப்பு முறை இயக்கப்பட்டது.",
-      msgMaintOff: "பராமரிப்பு முறை நிறுத்தப்பட்டது.",
-      msgEmgActive: "அவசரநிலை செயல்படுத்தப்பட்டது. உதவி அழைக்கப்படுகிறது.",
-      msgEmgEnded: "அவசர அழைப்பு முடிந்தது.",
-      msgMovingUp: "மின்தூக்கி மேலே நகர்கிறது.",
-      msgMovingDown: "மின்தூக்கி கீழே நகர்கிறது.",
-      msgQueueCleared: "வரிசையில் உள்ள தளங்கள் அழிக்கப்பட்டன.",
-      msgSpeedChanged: (label) => `பேச்சு வேகம் ${label} என அமைக்கப்பட்டது.`,
-      tamilVoiceMissing: "இந்த சாதனத்தில் தமிழ் குரல் (ta-IN) இல்லை. திரையில் தமிழ் உரை தொடரும்.",
-      useEnglishSpeech: "ஆங்கிலக் குரலைப் பயன்படுத்து",
-      englishFallbackOn: "அறிவிப்புகளுக்கு ஆங்கிலக் குரல் இயக்கப்பட்டது.",
-      langSwitched: "தமிழ் மொழி தேர்ந்தெடுக்கப்பட்டது.",
-      tamilFloorName: (f) => {
-        const names = [
-          "தரை தளம்",
-          "முதலாவது தளம்",
-          "இரண்டாவது தளம்",
-          "மூன்றாவது தளம்",
-          "நான்காவது தளம்",
-          "ஐந்தாவது தளம்",
-          "ஆறாவது தளம்",
-          "ஏழாவது தளம்",
-          "எட்டாவது தளம்"
-        ];
-        return names[f] || `தளம் ${f}`;
-      },
-      selectedText: (f) => `${I18N.ta.tamilFloorName(f)} தேர்ந்தெடுக்கப்பட்டது.`,
-      arrivedText: (f) =>
-        f === 0
-          ? "நீங்கள் தேர்ந்தெடுத்த தரை தளத்தை அடைந்துவிட்டோம்."
-          : `நீங்கள் தேர்ந்தெடுத்த ${I18N.ta.tamilFloorName(f)} தளத்தை அடைந்துவிட்டோம்.`,
-      currentFloorText: (f) => `தற்போதைய தளம் ${I18N.ta.tamilFloorName(f)}.`
+      maintenanceMode: "பராமரிப்பு / பழுது முறை",
+      warnOverload: "அதிக எடை – தயவுசெய்து எடையைக் குறைக்கவும்.",
+      warnPaxLimit: "அதிகபட்ச பயணிகள் வரம்பு தாண்டியது.",
+      msgPaxMax: "அதிகபட்ச பயணிகள் திறன் எட்டப்பட்டது – 8 நபர்கள்.",
+      msgWeightMax: "அதிகபட்ச எடை திறன் எட்டப்பட்டது",
+      msgNearMax: "அதிகபட்ச திறனுக்கு அருகில்",
+      msgUnavailable: "லிஃப்ட் தற்காலிகமாக கிடைக்காது.",
+      msgEmgNoConfig: "அவசர அழைப்பு எண் கட்டமைக்கப்படவில்லை.",
+      msgEmgConnecting: "பராமரிப்பு குழுவுடன் இணைக்கப்படுகிறது…",
+      reqFailedVoice: "தள கோரிக்கை தோல்வியடைந்தது. மீண்டும் முயற்சிக்கவும்.",
+      unavailVoice: "மின்தூக்கி தற்காலிகமாக கிடைக்காது.",
+      selectedVoice: (f) => (f === 0 ? "தரை தளம் தேர்ந்தெடுக்கப்பட்டது." : `தளம் ${f} தேர்ந்தெடுக்கப்பட்டது.`),
+      selectedStatus: (f) => (f === 0 ? "சேருமிடம் தரை தளம் தேர்ந்தெடுக்கப்பட்டது." : `சேருமிடம் தளம் ${f} தேர்ந்தெடுக்கப்பட்டது.`),
+      arrivedText: (f) => (f === 0 ? "மின்தூக்கி தரை தளத்தை அடைந்துவிட்டது." : `மின்தூக்கி தளம் ${f}-ஐ அடைந்துவிட்டது.`)
     }
   };
 
-  // Priority constants: 1 = Emergency/Safety, 2 = Arrival, 3 = Selection, 4 = Status
   const PRIORITY = { EMERGENCY: 1, ARRIVAL: 2, SELECTION: 3, STATUS: 4 };
 
   const state = {
     lang: "en",
-    activeView: "Control",
     currentFloor: 0,
-    targetFloor: null,
     direction: "idle",
-    doorsOpen: false,
+    isMoving: false,
+    doorStatus: "closed", // closed | opening | open | closing
+    obstructionDetected: false,
     maintenance: false,
-    queue: [],
+    emergencyInitiating: false,
+    processingFloor: null,
+    requests: [], // submitted multi-user requests [{ id, userLabel, floor }]
+    stopRemainingSec: 0,
     movingTimer: null,
     arrivalTimer: null,
-    spokenFeedback: true,
-    speechRate: 0.78, // Slow ~0.78 by default
-    englishFallbackForTamil: false,
-    emgInterval: null,
-    emgSeconds: 0
+    spokenFeedback: true
   };
 
-  // Dedicated FIFO Priority Speech Manager (NEVER interrupts active speech on floor selection)
+  // Automatic Simulated Load & Passenger Count Sensor Service (No manual passenger entry!)
+  const LoadSensorService = {
+    mode: "SIMULATED",
+    connected: true,
+    detectedWeightKg: 0,
+    passengerCount: 0,
+    setReading(weightKg, count) {
+      this.detectedWeightKg = Math.max(0, Number(weightKg));
+      this.passengerCount = Math.max(0, Number(count));
+      renderUI();
+    },
+    addPerson(weightKg = 75) {
+      this.setReading(this.detectedWeightKg + weightKg, this.passengerCount + 1);
+    },
+    removePerson(weightKg = 75) {
+      this.setReading(Math.max(0, this.detectedWeightKg - weightKg), Math.max(0, this.passengerCount - 1));
+    }
+  };
+
+  // FIFO Priority Speech Manager
   const SpeechManager = (() => {
     const queue = [];
     let activeUtterance = null;
-    let lastEnqueuedText = "";
-    let lastEnqueuedAt = 0;
     let cachedVoices = [];
-
-    window.__smartLiftSpeechLog = [];
 
     function syncVoices() {
       if ("speechSynthesis" in window && typeof window.speechSynthesis.getVoices === "function") {
         cachedVoices = window.speechSynthesis.getVoices() || [];
       }
     }
-    function refreshVoices() {
-      syncVoices();
-      if (state.lang === "ta" && typeof updateTamilVoiceUI === "function") {
-        updateTamilVoiceUI();
-      }
-    }
     if ("speechSynthesis" in window) {
       syncVoices();
       if (typeof window.speechSynthesis.addEventListener === "function") {
-        window.speechSynthesis.addEventListener("voiceschanged", refreshVoices);
-      } else if ("onvoiceschanged" in window.speechSynthesis) {
-        window.speechSynthesis.onvoiceschanged = refreshVoices;
+        window.speechSynthesis.addEventListener("voiceschanged", () => {
+          syncVoices();
+          updateTamilVoiceNotice();
+        });
       }
-      // Retry shortly after load in case voices populate asynchronously
-      setTimeout(refreshVoices, 250);
     }
 
     function pickVoice(langCode) {
       syncVoices();
-      if (langCode === "ta") {
-        const taExact = cachedVoices.find((v) => v.lang && v.lang.toLowerCase().replace("_", "-") === "ta-in");
-        if (taExact) return taExact;
-        return (
-          cachedVoices.find(
-            (v) =>
-              (v.lang && v.lang.toLowerCase().startsWith("ta")) ||
-              (v.name && v.name.toLowerCase().includes("tamil"))
-          ) || null
-        );
-      }
-      const enIn = cachedVoices.find((v) => v.lang && v.lang.toLowerCase().replace("_", "-") === "en-in");
-      if (enIn) return enIn;
-      return cachedVoices.find((v) => v.lang && v.lang.toLowerCase().startsWith("en")) || null;
-    }
-
-    function hasTamilVoice() {
-      return Boolean(pickVoice("ta"));
+      if (langCode === "ta") return cachedVoices.find((v) => v.lang && v.lang.toLowerCase().startsWith("ta")) || null;
+      return (
+        cachedVoices.find((v) => v.lang && v.lang.toLowerCase().replace("_", "-") === "en-in") ||
+        cachedVoices.find((v) => v.lang && v.lang.toLowerCase().startsWith("en")) ||
+        null
+      );
     }
 
     function processNext() {
       if (activeUtterance || !state.spokenFeedback || queue.length === 0) return;
       const item = queue.shift();
-
-      let speakText = item.text;
-      let targetLang = item.lang;
-      let voice = pickVoice(targetLang);
-
-      if (targetLang === "ta" && !voice) {
-        if (state.englishFallbackForTamil && item.enFallback) {
-          speakText = item.enFallback;
-          targetLang = "en";
-          voice = pickVoice("en");
-        } else {
-          // Do not silently pronounce Tamil text using an English voice
-          window.__smartLiftSpeechLog.push({
-            text: item.text,
-            skippedReason: "no-tamil-voice",
-            lang: "ta",
-            rate: state.speechRate,
-            startedAt: Date.now()
-          });
-          processNext();
-          return;
-        }
-      }
-
-      window.__smartLiftSpeechLog.push({
-        text: speakText,
-        priority: item.priority,
-        lang: targetLang,
-        voiceName: voice ? voice.name : null,
-        voiceLang: voice ? voice.lang : null,
-        rate: state.speechRate,
-        startedAt: Date.now()
-      });
-
-      if (!("speechSynthesis" in window)) {
-        processNext();
-        return;
-      }
-
-      const u = new SpeechSynthesisUtterance(speakText);
+      const voice = pickVoice(item.lang);
+      if (item.lang === "ta" && !voice) { processNext(); return; }
+      if (!("speechSynthesis" in window)) { processNext(); return; }
+      const u = new SpeechSynthesisUtterance(item.text);
       if (voice) u.voice = voice;
-      u.lang = targetLang === "ta" ? (voice && voice.lang ? voice.lang : "ta-IN") : "en-IN";
-      u.rate = state.speechRate;
-      u.pitch = 1.0;
-      u.volume = 1.0;
-
+      u.lang = item.lang === "ta" ? "ta-IN" : "en-IN";
+      u.rate = 0.78;
       activeUtterance = u;
-      let watchdog = null;
-      const done = () => {
-        clearTimeout(watchdog);
-        if (activeUtterance === u) {
-          activeUtterance = null;
-          processNext();
-        }
-      };
+      let wd = null;
+      const done = () => { clearTimeout(wd); if (activeUtterance === u) { activeUtterance = null; processNext(); } };
       u.onend = done;
       u.onerror = done;
-      watchdog = setTimeout(done, Math.max(3500, speakText.length * 140));
-
-      try {
-        window.speechSynthesis.speak(u);
-      } catch {
-        clearTimeout(watchdog);
-        activeUtterance = null;
-        processNext();
-      }
+      wd = setTimeout(done, Math.max(3500, item.text.length * 140));
+      try { window.speechSynthesis.speak(u); } catch { clearTimeout(wd); activeUtterance = null; processNext(); }
     }
 
-    function enqueue(text, priority = PRIORITY.STATUS, enFallback = null) {
+    function enqueue(text, priority = PRIORITY.STATUS) {
       if (!state.spokenFeedback || !text) return;
-      const now = Date.now();
-      if (text === lastEnqueuedText && now - lastEnqueuedAt < 700) return;
-      lastEnqueuedText = text;
-      lastEnqueuedAt = now;
-
-      // Insert by priority while preserving FIFO order within same priority
-      const entry = { text, priority, lang: state.lang, enFallback };
-      let idx = queue.findIndex((q) => q.priority > priority);
+      const entry = { text, priority, lang: state.lang };
+      const idx = queue.findIndex((q) => q.priority > priority);
       if (idx === -1) queue.push(entry);
       else queue.splice(idx, 0, entry);
-
       processNext();
     }
 
     function cancelAll() {
       queue.length = 0;
       activeUtterance = null;
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     }
 
-    return {
-      enqueue,
-      cancelAll,
-      pickVoice,
-      hasTamilVoice,
-      refreshVoices,
-      isSpeaking: () => Boolean(activeUtterance),
-      getQueueLength: () => queue.length
-    };
+    return { enqueue, cancelAll, hasTamilVoice: () => Boolean(pickVoice("ta")) };
   })();
 
-  window.__smartLiftSpeechManager = SpeechManager;
-
+  const t = (k) => I18N[state.lang][k] || k;
   const app = document.getElementById("app");
   const alertBanner = document.getElementById("alertBanner");
   const alertText = document.getElementById("alertText");
-  const arrivalToast = document.getElementById("arrivalToast");
-  const arrivalToastText = document.getElementById("arrivalToastText");
-  const homeFloorValue = document.getElementById("homeFloorValue");
-  const homeStatusPill = document.getElementById("homeStatusPill");
-  const homeStatusText = document.getElementById("homeStatusText");
-  const homeDoorBadge = document.getElementById("homeDoorBadge");
-  const floorGrid = document.getElementById("floorGrid");
-  const spineTrack = document.getElementById("spineTrack");
-  const spineCab = document.getElementById("spineCab");
-  const floorTracks = document.getElementById("floorTracks");
-  const buildingShaft = document.getElementById("buildingShaft");
-  const liftCar = document.getElementById("liftCar");
-  const carFloorBadge = document.getElementById("carFloorBadge");
-  const emergencyBtn = document.getElementById("emergencyBtn");
-  const emergencyRing = document.getElementById("emergencyRing");
 
-  const t = (k) => I18N[state.lang][k] || k;
-
-  function showArrival(floorNum) {
-    const msg = I18N[state.lang].arrivedText(floorNum);
-    const enMsg = I18N.en.arrivedText(floorNum);
-    arrivalToastText.textContent = msg;
-    arrivalToast.classList.remove("hidden");
-    clearTimeout(state.arrivalTimer);
-    state.arrivalTimer = setTimeout(() => {
-      arrivalToast.classList.add("hidden");
-    }, 3500);
-    SpeechManager.enqueue(msg, PRIORITY.ARRIVAL, enMsg);
-  }
-
-  function showAlert(msg, isDanger = false, priority = PRIORITY.EMERGENCY, shouldSpeak = true) {
+  function showBanner(msg, isDanger = false) {
     alertText.textContent = msg;
     alertBanner.classList.remove("hidden", "danger");
     if (isDanger) alertBanner.classList.add("danger");
-    if (shouldSpeak) SpeechManager.enqueue(msg, priority);
   }
 
-  function updateTamilVoiceUI() {
-    const notice = document.getElementById("tamilVoiceNotice");
-    const banner = document.getElementById("alertBanner");
-    if (!notice || !banner) return;
-    const missing = state.lang === "ta" && !SpeechManager.hasTamilVoice() && !state.englishFallbackForTamil;
-    notice.classList.toggle("hidden", !missing);
-    if (missing) {
-      showAlert(t("tamilVoiceMissing"), false, PRIORITY.STATUS, false);
-    } else if (!state.doorsOpen && !state.maintenance) {
-      banner.classList.add("hidden");
-    }
+  function clearBanner() {
+    if (!state.maintenance) alertBanner.classList.add("hidden");
   }
 
-  function clearAlert() {
-    if (!state.doorsOpen && !state.maintenance) {
-      alertBanner.classList.add("hidden");
-    }
+  function updateTamilVoiceNotice() {
+    const n = document.getElementById("tamilVoiceNotice");
+    if (n) n.classList.toggle("hidden", !(state.lang === "ta" && !SpeechManager.hasTamilVoice()));
   }
 
-  function switchView(name) {
-    state.activeView = name;
-    ["Control", "Status", "Emergency", "Settings"].forEach((v) => {
-      const el = document.getElementById(`view${v}`);
-      el.classList.toggle("hidden", v !== name);
-      el.classList.toggle("active", v === name);
+  // Dual Safety Limits check (600 kg OR 8 persons)
+  function isLoadBlocked() {
+    return LoadSensorService.detectedWeightKg > MAX_WEIGHT_KG || LoadSensorService.passengerCount > MAX_PASSENGERS;
+  }
+
+  // SCAN / LOOK Scheduler
+  function computePlannedRoute(curFloor = state.currentFloor, dir = state.direction, reqs = state.requests) {
+    const uniqueFloors = [...new Set(reqs.map((r) => r.floor))];
+    if (uniqueFloors.length === 0) return [];
+    let effectiveDir = dir;
+    if (effectiveDir === "idle") effectiveDir = reqs[0].floor >= curFloor ? "up" : "down";
+    const aboveOrAt = uniqueFloors.filter((f) => f >= curFloor).sort((a, b) => a - b);
+    const below = uniqueFloors.filter((f) => f < curFloor).sort((a, b) => b - a);
+    const belowOrAt = uniqueFloors.filter((f) => f <= curFloor).sort((a, b) => b - a);
+    const above = uniqueFloors.filter((f) => f > curFloor).sort((a, b) => a - b);
+    return effectiveDir === "up" ? [...aboveOrAt, ...below] : [...belowOrAt, ...above];
+  }
+
+  // Dynamic ETA Calculation (accounts for stopped/door time + intermediate stops + travel)
+  function calculateETAs() {
+    if (state.maintenance) return { unavailable: true, route: [], floorEtas: {} };
+    const route = computePlannedRoute();
+    const floorEtas = {};
+    const doorWait = state.doorStatus === "open" || state.doorStatus === "opening" ? DOOR_OP_SEC : 0;
+    let elapsed = Math.max(doorWait, state.stopRemainingSec);
+    let prev = state.currentFloor;
+
+    route.forEach((stopFloor, idx) => {
+      elapsed += Math.abs(stopFloor - prev) * TRAVEL_SEC_PER_FLOOR;
+      floorEtas[stopFloor] = Math.round(elapsed);
+      if (idx < route.length - 1) elapsed += STOP_DURATION_SEC + DOOR_OP_SEC;
+      prev = stopFloor;
     });
-    document.querySelectorAll(".nav-tab").forEach((tab) => {
-      const match = tab.dataset.view === name;
-      tab.classList.toggle("active", match);
-      tab.setAttribute("aria-selected", String(match));
-    });
+    return { unavailable: false, route, floorEtas };
   }
 
-  function buildFloorsAndShaft() {
-    floorGrid.innerHTML = "";
-    const order = [6, 7, 8, 3, 4, 5, 0, 1, 2];
-    order.forEach((f) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "floor-tile";
-      btn.dataset.floor = String(f);
-      btn.setAttribute("aria-label", f === 0 ? "Go to Ground Floor" : `Go to Floor ${f}`);
-      btn.innerHTML = `<span>${floorLabel(f)}</span><span class="tile-sub"></span>`;
-      btn.addEventListener("click", () => requestFloor(f));
-      floorGrid.appendChild(btn);
-    });
-
-    // Build spatial spine nodes (8 down to G)
-    spineTrack.querySelectorAll(".spine-node").forEach((n) => n.remove());
-    for (let f = 8; f >= 0; f--) {
-      const node = document.createElement("button");
-      node.type = "button";
-      node.className = "spine-node";
-      node.dataset.floor = String(f);
-      node.textContent = floorLabel(f);
-      node.setAttribute("aria-label", f === 0 ? "Select Ground Floor" : `Select Floor ${f}`);
-      node.addEventListener("click", () => requestFloor(f));
-      spineTrack.appendChild(node);
-    }
-
-    floorTracks.innerHTML = "";
-    for (let f = 8; f >= 0; f--) {
-      const row = document.createElement("button");
-      row.type = "button";
-      row.className = "floor-row";
-      row.dataset.floor = String(f);
-      row.setAttribute("aria-label", f === 0 ? "Shaft Ground Floor" : `Shaft Floor ${f}`);
-      row.innerHTML = `<span>${floorLabel(f)}</span><span class="row-mark"></span>`;
-      row.addEventListener("click", () => requestFloor(f));
-      floorTracks.appendChild(row);
-    }
-  }
-
-  function renderUI() {
-    const fl = floorLabel(state.currentFloor);
-    homeFloorValue.textContent = fl;
-    carFloorBadge.textContent = fl;
-
-    const pct = (state.currentFloor / 9) * 100;
-    liftCar.style.bottom = `calc(${pct}% + 3px)`;
-    spineCab.style.bottom = `calc(${pct}% + 1px)`;
-    liftCar.classList.toggle("doors-open", state.doorsOpen);
-    buildingShaft.setAttribute("aria-valuenow", String(state.currentFloor));
-
-    homeStatusPill.classList.remove("moving", "open", "maint");
-    let statusKey = "statusIdle";
+  function submitFloorImmediate(f, userLabel = "Passenger") {
     if (state.maintenance) {
-      statusKey = "statusMaint";
-      homeStatusPill.classList.add("maint");
-    } else if (state.doorsOpen) {
-      statusKey = "statusDoorOpen";
-      homeStatusPill.classList.add("open");
-    } else if (state.direction === "up") {
-      statusKey = "statusUp";
-      homeStatusPill.classList.add("moving");
-    } else if (state.direction === "down") {
-      statusKey = "statusDown";
-      homeStatusPill.classList.add("moving");
+      showBanner(t("msgUnavailable"), true);
+      SpeechManager.enqueue(t("unavailVoice"), PRIORITY.STATUS);
+      return;
     }
+    if (isLoadBlocked()) {
+      showBanner(t("reqFailedVoice"), true);
+      SpeechManager.enqueue(t("reqFailedVoice"), PRIORITY.STATUS);
+      return;
+    }
+    if (state.processingFloor === f) return;
 
-    const etaStr =
-      state.targetFloor !== null && state.targetFloor !== state.currentFloor
-        ? `${(Math.abs(state.targetFloor - state.currentFloor) * 1.1).toFixed(1)}s`
-        : "—";
+    // Prevent duplicate floor requests for same passenger
+    const dup = state.requests.some((r) => r.userLabel === userLabel && r.floor === f);
+    if (dup) return;
 
-    homeStatusText.textContent =
-      state.direction !== "idle" && state.targetFloor !== null
-        ? `${t(statusKey)} → ${floorLabel(state.targetFloor)}`
-        : t(statusKey);
+    state.processingFloor = f;
+    state.requests.push({ id: Date.now() + Math.random(), userLabel, floor: f });
+    showBanner(I18N[state.lang].selectedStatus(f));
+    SpeechManager.enqueue(I18N[state.lang].selectedVoice(f), PRIORITY.SELECTION);
+    renderUI();
+    processQueue();
 
-    homeDoorBadge.textContent = state.doorsOpen ? t("doorOpen") : t("doorClosed");
-    document.getElementById("dialUpChevron").classList.toggle("active", state.direction === "up");
-    document.getElementById("dialDownChevron").classList.toggle("active", state.direction === "down");
-
-    document.getElementById("statusDirValue").textContent = t(statusKey);
-    document.getElementById("statusDoorValue").textContent = state.doorsOpen ? t("doorOpen") : t("doorClosed");
-    document.getElementById("statusEtaValue").textContent = etaStr;
-
-    document.querySelectorAll(".floor-tile").forEach((tile) => {
-      const f = Number(tile.dataset.floor);
-      const isCurrent = f === state.currentFloor;
-      const isQueued = !isCurrent && state.queue.includes(f);
-      tile.classList.toggle("current", isCurrent);
-      tile.classList.toggle("queued", isQueued);
-      tile.querySelector(".tile-sub").textContent = isCurrent ? "Here" : isQueued ? "Queued" : "";
-    });
-
-    spineTrack.querySelectorAll(".spine-node").forEach((node) => {
-      const f = Number(node.dataset.floor);
-      node.classList.toggle("current", f === state.currentFloor);
-      node.classList.toggle("queued", f !== state.currentFloor && state.queue.includes(f));
-    });
-
-    document.querySelectorAll(".floor-row").forEach((row) => {
-      const f = Number(row.dataset.floor);
-      row.classList.toggle("queued", f !== state.currentFloor && state.queue.includes(f));
-      row.querySelector(".row-mark").textContent =
-        f === state.currentFloor ? "●" : state.queue.includes(f) ? "⏱" : "";
-    });
-
-    document.getElementById("clearQueueBtn").classList.toggle("hidden", state.queue.length === 0);
-    document.getElementById("homeUpBtn").disabled = state.maintenance;
-    document.getElementById("homeDownBtn").disabled = state.maintenance;
+    setTimeout(() => {
+      if (state.processingFloor === f) {
+        state.processingFloor = null;
+        renderUI();
+      }
+    }, 250);
   }
 
-  function requestFloor(f) {
-    if (state.maintenance) {
-      showAlert(t("msgMaintLock"), true, PRIORITY.EMERGENCY);
-      return;
-    }
-    if (state.doorsOpen) {
-      if (!state.queue.includes(f) && f !== state.currentFloor) state.queue.push(f);
-      showAlert(t("msgDoorLock"), true, PRIORITY.EMERGENCY);
-      renderUI();
-      return;
-    }
-    if (f === state.currentFloor && state.direction === "idle") {
-      showArrival(f);
-      return;
-    }
-    if (!state.queue.includes(f)) {
-      state.queue.push(f);
-      // Queue selection confirmation without interrupting any active utterance
-      SpeechManager.enqueue(I18N[state.lang].selectedText(f), PRIORITY.SELECTION, I18N.en.selectedText(f));
-    }
+  // Independent user request helper (preserves other users' requests)
+  function submitUserRequest(floor, userLabel) {
+    if (state.maintenance) return;
+    const dup = state.requests.some((r) => r.userLabel === userLabel && r.floor === floor);
+    if (!dup) state.requests.push({ id: Date.now() + Math.random(), userLabel, floor });
     renderUI();
     processQueue();
   }
 
   function processQueue() {
-    if (state.maintenance || state.doorsOpen || state.movingTimer) return;
-    if (state.queue.length === 0) {
+    if (state.maintenance || state.doorStatus !== "closed" || state.movingTimer || isLoadBlocked()) return;
+    const route = computePlannedRoute();
+    if (route.length === 0) {
       state.direction = "idle";
-      state.targetFloor = null;
-      clearAlert();
+      state.isMoving = false;
       renderUI();
       return;
     }
-    state.targetFloor = state.queue[0];
-    if (state.targetFloor === state.currentFloor) {
-      state.queue.shift();
-      processQueue();
+    const nextStop = route[0];
+    if (nextStop === state.currentFloor) {
+      state.requests = state.requests.filter((r) => r.floor !== state.currentFloor);
+      const msg = I18N[state.lang].arrivedText(state.currentFloor);
+      showBanner(msg);
+      SpeechManager.enqueue(msg, PRIORITY.ARRIVAL);
+      clearTimeout(state.arrivalTimer);
+      state.arrivalTimer = setTimeout(() => clearBanner(), 3500);
+      renderUI();
+      setTimeout(() => processQueue(), 600);
       return;
     }
-    const newDir = state.targetFloor > state.currentFloor ? "up" : "down";
-    if (state.direction !== newDir) {
-      state.direction = newDir;
-      SpeechManager.enqueue(
-        newDir === "up" ? t("msgMovingUp") : t("msgMovingDown"),
-        PRIORITY.STATUS,
-        newDir === "up" ? I18N.en.msgMovingUp : I18N.en.msgMovingDown
-      );
-    }
+    state.direction = nextStop > state.currentFloor ? "up" : "down";
+    state.isMoving = true;
     renderUI();
 
-    const stepMs = app.classList.contains("reduced-motion") ? 180 : 750;
+    const stepMs = app.classList.contains("reduced-motion") ? 200 : 1000;
     state.movingTimer = setInterval(() => {
-      if (state.doorsOpen || state.maintenance) {
+      if (state.doorStatus !== "closed" || state.maintenance || isLoadBlocked()) {
         clearInterval(state.movingTimer);
         state.movingTimer = null;
+        state.isMoving = false;
+        renderUI();
+        return;
+      }
+      const liveRoute = computePlannedRoute();
+      const target = liveRoute[0];
+      if (target === undefined) {
+        clearInterval(state.movingTimer);
+        state.movingTimer = null;
+        state.isMoving = false;
         state.direction = "idle";
         renderUI();
         return;
       }
-      if (state.currentFloor < state.targetFloor) state.currentFloor += 1;
-      else if (state.currentFloor > state.targetFloor) state.currentFloor -= 1;
+      if (state.currentFloor < target) state.currentFloor += 1;
+      else if (state.currentFloor > target) state.currentFloor -= 1;
 
-      if (state.currentFloor === state.targetFloor) {
-        const arrivedFloor = state.currentFloor;
+      if (state.currentFloor === target) {
         clearInterval(state.movingTimer);
         state.movingTimer = null;
-        state.queue.shift();
-        state.direction = "idle";
-        state.targetFloor = null;
+        state.isMoving = false;
+        state.requests = state.requests.filter((r) => r.floor !== target);
+        const rem = computePlannedRoute();
+        if (rem.length === 0) state.direction = "idle";
+        const msg = I18N[state.lang].arrivedText(target);
+        showBanner(msg);
+        SpeechManager.enqueue(msg, PRIORITY.ARRIVAL);
+        clearTimeout(state.arrivalTimer);
+        state.arrivalTimer = setTimeout(() => clearBanner(), 3500);
         renderUI();
-        showArrival(arrivedFloor);
-        if (state.queue.length > 0) {
-          setTimeout(() => processQueue(), 700);
-        }
+        if (rem.length > 0) setTimeout(() => processQueue(), 650);
       } else {
         renderUI();
       }
     }, stepMs);
   }
 
-  function openDoors() {
-    if (state.movingTimer) {
-      clearInterval(state.movingTimer);
-      state.movingTimer = null;
-      state.direction = "idle";
+  // Controller-confirmed Door Operations (never bypasses safety interlocks)
+  function requestOpenDoor() {
+    if (state.isMoving || state.maintenance) {
+      showBanner(t("doorUnavailable"), true);
+      SpeechManager.enqueue(t("doorFailVoice"), PRIORITY.STATUS);
+      return;
     }
-    state.doorsOpen = true;
-    showAlert(t("msgDoorsOpened"), false, PRIORITY.STATUS);
+    if (state.doorStatus === "open" || state.doorStatus === "opening") return;
+    state.doorStatus = "opening";
+    SpeechManager.enqueue(t("doorOpeningVoice"), PRIORITY.STATUS);
     renderUI();
-  }
-
-  function closeDoors() {
-    state.doorsOpen = false;
-    clearAlert();
-    SpeechManager.enqueue(t("msgDoorsClosed"), PRIORITY.STATUS);
-    renderUI();
-    processQueue();
-  }
-
-  function setupDrag() {
-    let dragging = false;
-    const pointerToFloor = (y) => {
-      const rect = buildingShaft.getBoundingClientRect();
-      const rel = Math.max(0, Math.min(rect.height, rect.bottom - y));
-      return Math.max(0, Math.min(8, Math.round((rel / rect.height) * 8)));
-    };
-    liftCar.addEventListener("pointerdown", (e) => {
-      if (state.maintenance) return showAlert(t("msgMaintLock"), true, PRIORITY.EMERGENCY);
-      if (state.doorsOpen) return showAlert(t("msgDoorLock"), true, PRIORITY.EMERGENCY);
-      dragging = true;
-      liftCar.classList.add("dragging");
-      liftCar.setPointerCapture(e.pointerId);
-    });
-    liftCar.addEventListener("pointermove", (e) => {
-      if (!dragging) return;
-      const rect = buildingShaft.getBoundingClientRect();
-      const rel = Math.max(0, Math.min(rect.height - 36, rect.bottom - e.clientY - 18));
-      liftCar.style.bottom = `${rel}px`;
-    });
-    liftCar.addEventListener("pointerup", (e) => {
-      if (!dragging) return;
-      dragging = false;
-      liftCar.classList.remove("dragging");
-      const target = pointerToFloor(e.clientY);
+    setTimeout(() => {
+      state.doorStatus = "open";
       renderUI();
-      requestFloor(target);
-    });
-    buildingShaft.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowUp") { e.preventDefault(); requestFloor(Math.min(8, state.currentFloor + 1)); }
-      else if (e.key === "ArrowDown") { e.preventDefault(); requestFloor(Math.max(0, state.currentFloor - 1)); }
-    });
+    }, 350);
   }
 
-  function setupEmergencyHold() {
-    let raf = null;
-    let start = 0;
-    const HOLD_MS = 1500;
-    const CIRC = 339.29;
-    const reset = () => {
-      cancelAnimationFrame(raf);
-      raf = null;
-      emergencyRing.style.strokeDashoffset = String(CIRC);
-    };
-    const tick = () => {
-      const p = Math.min(1, (performance.now() - start) / HOLD_MS);
-      emergencyRing.style.strokeDashoffset = String(CIRC * (1 - p));
-      if (p >= 1) {
-        reset();
-        triggerEmergency();
+  function requestCloseDoor() {
+    if (state.maintenance || state.obstructionDetected) {
+      showBanner(t("doorUnavailable"), true);
+      SpeechManager.enqueue(t("doorFailVoice"), PRIORITY.STATUS);
+      return;
+    }
+    if (state.doorStatus === "closed" || state.doorStatus === "closing") return;
+    state.doorStatus = "closing";
+    SpeechManager.enqueue(t("doorClosingVoice"), PRIORITY.STATUS);
+    renderUI();
+    setTimeout(() => {
+      if (state.obstructionDetected) {
+        state.doorStatus = "open";
+        showBanner(t("doorUnavailable"), true);
+        SpeechManager.enqueue(t("doorFailVoice"), PRIORITY.STATUS);
       } else {
-        raf = requestAnimationFrame(tick);
+        state.doorStatus = "closed";
+        clearBanner();
+        processQueue();
       }
-    };
-    const begin = (e) => {
-      e.preventDefault();
-      start = performance.now();
-      raf = requestAnimationFrame(tick);
-    };
-    emergencyBtn.addEventListener("pointerdown", begin);
-    emergencyBtn.addEventListener("pointerup", reset);
-    emergencyBtn.addEventListener("pointerleave", reset);
-    emergencyBtn.addEventListener("keydown", (e) => {
-      if ((e.key === "Enter" || e.key === " ") && !raf) begin(e);
+      renderUI();
+    }, 350);
+  }
+
+  // Immediate Emergency Call (NO press-and-hold)
+  function handleEmergencyCall() {
+    if (state.emergencyInitiating) return;
+    state.emergencyInitiating = true;
+    const box = document.getElementById("emergencyStatusBox");
+    box.textContent = t("msgEmgConnecting");
+    box.classList.remove("hidden");
+    SpeechManager.enqueue(t("msgEmgConnecting"), PRIORITY.EMERGENCY);
+
+    if (EMERGENCY_CONFIG.phoneNumber) {
+      window.location.href = `tel:${EMERGENCY_CONFIG.phoneNumber}`;
+    }
+    setTimeout(() => { state.emergencyInitiating = false; }, 1200);
+  }
+
+  function buildFloors() {
+    const grid = document.getElementById("floorGrid");
+    grid.innerHTML = "";
+    [6, 7, 8, 3, 4, 5, 0, 1, 2].forEach((f) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "floor-tile";
+      btn.dataset.floor = String(f);
+      btn.setAttribute("aria-label", f === 0 ? "Select Ground Floor" : `Select Floor ${f}`);
+      btn.innerHTML = `<span>${floorLabel(f)}</span><span class="tile-sub"></span>`;
+      btn.addEventListener("click", () => submitFloorImmediate(f));
+      grid.appendChild(btn);
     });
-    emergencyBtn.addEventListener("keyup", reset);
   }
 
-  function triggerEmergency() {
-    switchView("Emergency");
-    document.getElementById("emgFloor").textContent = floorLabel(state.currentFloor);
-    document.getElementById("emgActiveBox").classList.remove("hidden");
-    state.emgSeconds = 0;
-    document.getElementById("emgTimer").textContent = "00:00";
-    // Explicit emergency override
-    SpeechManager.cancelAll();
-    SpeechManager.enqueue(t("msgEmgActive"), PRIORITY.EMERGENCY);
-    clearInterval(state.emgInterval);
-    state.emgInterval = setInterval(() => {
-      state.emgSeconds += 1;
-      const m = String(Math.floor(state.emgSeconds / 60)).padStart(2, "0");
-      const s = String(state.emgSeconds % 60).padStart(2, "0");
-      document.getElementById("emgTimer").textContent = `${m}:${s}`;
-    }, 1000);
-  }
+  function renderUI() {
+    document.getElementById("homeFloorValue").textContent = floorLabel(state.currentFloor);
+    document.getElementById("homeDirValue").textContent =
+      state.direction === "up" ? t("dirUp") : state.direction === "down" ? t("dirDown") : t("dirIdle");
+    document.getElementById("homeStateValue").textContent = state.isMoving ? t("stateMoving") : t("stateStopped");
 
-  function runCommand(raw) {
-    const cmd = raw.toLowerCase().trim();
-    if (cmd.includes("open")) openDoors();
-    else if (cmd.includes("close")) closeDoors();
-    else if (cmd.includes("emergency") || cmd.includes("sos")) triggerEmergency();
-    else if (cmd.includes("current")) SpeechManager.enqueue(I18N[state.lang].currentFloorText(state.currentFloor), PRIORITY.STATUS);
-    else if (cmd.includes("ground") || cmd.includes("floor 0")) requestFloor(0);
-    else {
-      const m = cmd.match(/\b([0-8])\b/);
-      if (m) requestFloor(Number(m[1]));
+    const doorKeyMap = { closed: "doorClosed", open: "doorOpen", opening: "doorOpening", closing: "doorClosing" };
+    document.getElementById("homeDoorValue").textContent = t(doorKeyMap[state.doorStatus] || "doorClosed");
+
+    const w = LoadSensorService.detectedWeightKg;
+    const pax = LoadSensorService.passengerCount;
+    const overWeight = w > MAX_WEIGHT_KG;
+    const overPax = pax > MAX_PASSENGERS;
+
+    // Header availability pill
+    const hPill = document.getElementById("headerAvailPill");
+    const hTxt = document.getElementById("headerAvailText");
+    hPill.classList.remove("warn", "danger");
+    if (state.maintenance) {
+      hTxt.textContent = t("statusUnavailable");
+      hPill.classList.add("danger");
+    } else if (overWeight || overPax) {
+      hTxt.textContent = t("statusOverload");
+      hPill.classList.add("danger");
+    } else {
+      hTxt.textContent = t("statusAvailable");
+    }
+
+    // Capacity Monitoring
+    const remW = Math.max(0, MAX_WEIGHT_KG - w);
+    document.getElementById("detectedWeightValue").textContent = `${w} / ${MAX_WEIGHT_KG} kg`;
+    document.getElementById("passengerCountValue").textContent = `${pax} / ${MAX_PASSENGERS}`;
+    document.getElementById("remainingCapValue").textContent = `${remW} kg`;
+
+    const pct = Math.min(100, Math.round(Math.max(w / MAX_WEIGHT_KG, pax / MAX_PASSENGERS) * 100));
+    const bar = document.getElementById("loadBarFill");
+    const capBadge = document.getElementById("capBadge");
+    const warnBox = document.getElementById("capacityWarningBox");
+    bar.style.width = `${pct}%`;
+    bar.classList.remove("warn", "over");
+    capBadge.classList.remove("warn", "over");
+    warnBox.classList.add("hidden");
+
+    if (overWeight) {
+      bar.classList.add("over");
+      capBadge.classList.add("over");
+      capBadge.textContent = "OVERLOADED • Sim.";
+      warnBox.textContent = t("warnOverload");
+      warnBox.classList.remove("hidden");
+    } else if (overPax) {
+      bar.classList.add("over");
+      capBadge.classList.add("over");
+      capBadge.textContent = "LIMIT EXCEEDED • Sim.";
+      warnBox.textContent = t("warnPaxLimit");
+      warnBox.classList.remove("hidden");
+    } else if (pax === MAX_PASSENGERS) {
+      bar.classList.add("warn");
+      capBadge.classList.add("warn");
+      capBadge.textContent = "Max Pax • Sim.";
+      warnBox.textContent = t("msgPaxMax");
+      warnBox.classList.remove("hidden");
+    } else if (w === MAX_WEIGHT_KG) {
+      bar.classList.add("warn");
+      capBadge.classList.add("warn");
+      capBadge.textContent = `${t("msgWeightMax")} • Sim.`;
+    } else if (w >= 550) {
+      bar.classList.add("warn");
+      capBadge.classList.add("warn");
+      capBadge.textContent = `${t("msgNearMax")} • Sim.`;
+    } else {
+      capBadge.textContent = "Normal • Sim.";
+    }
+
+    // Floor selection & active queue highlights
+    const queued = new Set(state.requests.map((r) => r.floor));
+    document.querySelectorAll(".floor-tile").forEach((tile) => {
+      const f = Number(tile.dataset.floor);
+      const isCur = f === state.currentFloor;
+      const isQ = !isCur && queued.has(f);
+      tile.classList.toggle("current", isCur);
+      tile.classList.toggle("queued", isQ);
+      tile.querySelector(".tile-sub").textContent = isCur ? "Here" : isQ ? "✓" : "";
+    });
+
+    // Dynamic ETA summary (shown only when requests exist or lift is unavailable)
+    const etaBox = document.getElementById("etaSummaryBox");
+    const etaInfo = calculateETAs();
+    etaBox.classList.remove("unavail");
+    if (state.maintenance && state.requests.length > 0) {
+      etaBox.classList.remove("hidden");
+      etaBox.classList.add("unavail");
+      etaBox.textContent = t("msgUnavailable");
+    } else if (state.requests.length > 0) {
+      etaBox.classList.remove("hidden");
+      etaBox.innerHTML = etaInfo.route
+        .map((fl) => `<span>Floor ${floorLabel(fl)}: estimated arrival in ${etaInfo.floorEtas[fl]}s</span>`)
+        .join("");
+    } else {
+      etaBox.classList.add("hidden");
     }
   }
 
@@ -750,126 +581,41 @@
   }
 
   // Events
-  document.querySelectorAll(".nav-tab").forEach((btn) => {
-    btn.addEventListener("click", () => switchView(btn.dataset.view));
-  });
-  document.getElementById("topSosBtn").addEventListener("click", () => switchView("Emergency"));
-  document.getElementById("emgBackBtn").addEventListener("click", () => switchView("Control"));
-  document.getElementById("homeUpBtn").addEventListener("click", () => requestFloor(Math.min(8, state.currentFloor + 1)));
-  document.getElementById("homeDownBtn").addEventListener("click", () => requestFloor(Math.max(0, state.currentFloor - 1)));
-  document.getElementById("openDoorBtn").addEventListener("click", openDoors);
-  document.getElementById("closeDoorBtn").addEventListener("click", closeDoors);
-  document.getElementById("clearQueueBtn").addEventListener("click", () => {
-    state.queue = [];
-    SpeechManager.enqueue(t("msgQueueCleared"), PRIORITY.STATUS);
-    renderUI();
-  });
-  document.getElementById("endEmergencyBtn").addEventListener("click", () => {
-    clearInterval(state.emgInterval);
-    document.getElementById("emgActiveBox").classList.add("hidden");
-    SpeechManager.enqueue(t("msgEmgEnded"), PRIORITY.STATUS);
-  });
+  document.getElementById("openDoorBtn").addEventListener("click", requestOpenDoor);
+  document.getElementById("closeDoorBtn").addEventListener("click", requestCloseDoor);
+  document.getElementById("emergencyCallBtn").addEventListener("click", handleEmergencyCall);
 
-  document.getElementById("langEnBtn").addEventListener("click", () => {
-    state.lang = "en";
-    state.englishFallbackForTamil = false;
-    applyI18n();
-    updateTamilVoiceUI();
-    SpeechManager.enqueue(I18N.en.langSwitched, PRIORITY.STATUS);
-  });
-  document.getElementById("langTaBtn").addEventListener("click", () => {
-    state.lang = "ta";
-    applyI18n();
-    updateTamilVoiceUI();
-    if (SpeechManager.hasTamilVoice()) {
-      SpeechManager.enqueue(I18N.ta.langSwitched, PRIORITY.STATUS);
-    }
-  });
-  document.getElementById("useEnglishFallbackBtn").addEventListener("click", () => {
-    state.englishFallbackForTamil = true;
-    updateTamilVoiceUI();
-    SpeechManager.enqueue(I18N.en.englishFallbackOn, PRIORITY.STATUS, I18N.en.englishFallbackOn);
-  });
+  document.getElementById("openSettingsBtn").addEventListener("click", () => document.getElementById("settingsModal").classList.remove("hidden"));
+  document.getElementById("closeSettingsBtn").addEventListener("click", () => document.getElementById("settingsModal").classList.add("hidden"));
 
-  document.querySelectorAll(".speed-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.speechRate = Number(btn.dataset.rate);
-      document.querySelectorAll(".speed-btn").forEach((b) => b.classList.toggle("active", b === btn));
-      SpeechManager.enqueue(I18N[state.lang].msgSpeedChanged(btn.textContent.trim()), PRIORITY.STATUS);
-    });
-  });
-
+  document.getElementById("langEnBtn").addEventListener("click", () => { state.lang = "en"; applyI18n(); updateTamilVoiceNotice(); });
+  document.getElementById("langTaBtn").addEventListener("click", () => { state.lang = "ta"; applyI18n(); updateTamilVoiceNotice(); });
   document.getElementById("seniorToggle").addEventListener("change", (e) => app.classList.toggle("senior-mode", e.target.checked));
   document.getElementById("contrastToggle").addEventListener("change", (e) => app.classList.toggle("high-contrast", e.target.checked));
   document.getElementById("motionToggle").addEventListener("change", (e) => app.classList.toggle("reduced-motion", e.target.checked));
   document.getElementById("speechToggle").addEventListener("change", (e) => {
     state.spokenFeedback = e.target.checked;
-    if (!state.spokenFeedback) {
-      // Explicit user action: stop active speech and clear pending announcements
-      SpeechManager.cancelAll();
-    } else {
-      SpeechManager.enqueue("Voice announcements enabled.", PRIORITY.STATUS);
-    }
+    if (!state.spokenFeedback) SpeechManager.cancelAll();
   });
   document.getElementById("maintToggle").addEventListener("change", (e) => {
     state.maintenance = e.target.checked;
     if (state.maintenance) {
       clearInterval(state.movingTimer);
       state.movingTimer = null;
-      state.direction = "idle";
-      showAlert(t("msgMaintOn"), true, PRIORITY.EMERGENCY);
-    } else {
-      clearAlert();
-      SpeechManager.enqueue(t("msgMaintOff"), PRIORITY.STATUS);
+      state.isMoving = false;
+      showBanner(t("msgUnavailable"), true);
+      SpeechManager.enqueue(t("unavailVoice"), PRIORITY.STATUS);
     }
+    else clearBanner();
     renderUI();
   });
 
-  const openVoice = () => document.getElementById("voiceModal").classList.remove("hidden");
-  document.getElementById("openVoiceBtn").addEventListener("click", openVoice);
-  document.getElementById("consoleVoiceBtn").addEventListener("click", openVoice);
-  document.getElementById("openGuideBtn").addEventListener("click", () => document.getElementById("guideModal").classList.remove("hidden"));
-  document.getElementById("dismissGuideBtn").addEventListener("click", () => {
-    localStorage.setItem("smart_lift_guide_seen", "1");
-    document.getElementById("guideModal").classList.add("hidden");
-    SpeechManager.enqueue(t("appReady"), PRIORITY.STATUS);
-  });
-  document.querySelectorAll(".close-sheet").forEach((b) => {
-    b.addEventListener("click", () => document.getElementById(b.dataset.close).classList.add("hidden"));
-  });
+  document.querySelectorAll(".sim-add-btn").forEach((b) => b.addEventListener("click", () => LoadSensorService.addPerson(Number(b.dataset.kg))));
+  document.getElementById("simRemoveBtn").addEventListener("click", () => LoadSensorService.removePerson(75));
+  document.getElementById("simResetBtn").addEventListener("click", () => LoadSensorService.setReading(0, 0));
 
-  document.getElementById("startMicBtn").addEventListener("click", () => {
-    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const statusText = document.getElementById("voiceStatusText");
-    if (!SpeechRec) {
-      statusText.textContent = "Microphone speech recognition is unavailable. Use the tap alternatives below.";
-      return;
-    }
-    const rec = new SpeechRec();
-    rec.lang = state.lang === "ta" ? "ta-IN" : "en-US";
-    rec.onresult = (ev) => {
-      const heard = ev.results[0][0].transcript;
-      runCommand(heard);
-      document.getElementById("voiceModal").classList.add("hidden");
-    };
-    rec.start();
-  });
+  window.__smartLiftDebug = { state, LoadSensorService, submitUserRequest, calculateETAs, computePlannedRoute, renderUI };
 
-  document.querySelectorAll(".cmd-chip").forEach((chip) => {
-    chip.addEventListener("click", () => {
-      runCommand(chip.dataset.cmd);
-      document.getElementById("voiceModal").classList.add("hidden");
-    });
-  });
-
-  buildFloorsAndShaft();
-  setupDrag();
-  setupEmergencyHold();
+  buildFloors();
   applyI18n();
-
-  if (!localStorage.getItem("smart_lift_guide_seen")) {
-    document.getElementById("guideModal").classList.remove("hidden");
-  } else {
-    SpeechManager.enqueue(t("appReady"), PRIORITY.STATUS);
-  }
 })();

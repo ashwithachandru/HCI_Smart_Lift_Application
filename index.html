@@ -3,342 +3,171 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Smart Lift — Accessible Spatial Console</title>
+  <title>Smart Lift</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="desktop-stage">
-    <main class="phone-frame" id="app" aria-label="Smart Lift Accessible Spatial Console">
-      <!-- Top Console Header -->
+  <div class="mobile-stage">
+    <main class="phone-frame" id="app" aria-label="Smart Lift Mobile Application">
+      <!-- Header -->
       <header class="top-bar">
-        <div class="top-title">
+        <div class="brand">
           <div class="brand-badge" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="4" y="2" width="16" height="20" rx="3"/>
-              <path d="M9 10l3-3 3 3M9 14l3 3 3-3"/>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="2" width="16" height="20" rx="3"/><path d="M9 10l3-3 3 3M9 14l3 3 3-3"/>
             </svg>
           </div>
           <div>
             <h1 data-i18n="appTitle">Smart Lift</h1>
-            <span class="top-sub" data-i18n="appSubtitle">Accessible Spatial Console</span>
+            <span class="status-pill" id="headerAvailPill">
+              <span class="pulse-dot" aria-hidden="true"></span>
+              <span id="headerAvailText" data-i18n="statusAvailable">Available</span>
+            </span>
           </div>
         </div>
-        <button type="button" id="topSosBtn" class="sos-pill" aria-label="Open Emergency Assistance Screen">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
-          </svg>
-          <span data-i18n="sosShort">SOS</span>
-        </button>
+        <div class="top-actions">
+          <button type="button" id="openSettingsBtn" class="icon-btn" aria-label="Settings and Accessibility">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
+          <button type="button" id="emergencyCallBtn" class="emg-circle-btn" aria-label="Emergency Contact — Connect to Maintenance Team" title="Emergency Contact">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+            </svg>
+          </button>
+        </div>
       </header>
 
-      <!-- Safety / Maintenance Alert Banner -->
+      <!-- Global Alert / Arrival Banner -->
       <div id="alertBanner" class="banner hidden" role="alert" aria-live="assertive">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
-        </svg>
         <span id="alertText"></span>
       </div>
 
-      <!-- Screen Container -->
-      <div class="screen-container">
-        <!-- A. MAIN CONTROL SCREEN (Accessible Spatial Split-Column Console) -->
-        <section id="viewControl" class="view active" aria-label="Main Lift Console">
-          <!-- Arrival Banner (stays >= 3.5s) -->
-          <div id="arrivalToast" class="arrival-toast hidden" role="status">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
-            </svg>
-            <span id="arrivalToastText"></span>
+      <!-- Single Compact Mobile Home Screen -->
+      <section class="home-content" id="viewHome" aria-label="Smart Lift Controls">
+        <!-- 1. Current Lift Information -->
+        <div class="compact-card info-strip">
+          <div class="info-cell">
+            <span class="label-xs" data-i18n="currentFloor">Floor</span>
+            <strong class="floor-big" id="homeFloorValue">G</strong>
           </div>
+          <div class="info-cell">
+            <span class="label-xs" data-i18n="direction">Direction</span>
+            <strong id="homeDirValue" data-i18n="dirIdle">Idle</strong>
+          </div>
+          <div class="info-cell">
+            <span class="label-xs" data-i18n="motionState">Status</span>
+            <strong id="homeStateValue" data-i18n="stateStopped">Stopped</strong>
+          </div>
+          <div class="info-cell">
+            <span class="label-xs" data-i18n="doors">Doors</span>
+            <strong id="homeDoorValue" data-i18n="doorClosed">Door Closed</strong>
+          </div>
+        </div>
 
-          <div class="spatial-console">
-            <!-- Left: Spatial Building Spine (G-8) -->
-            <aside class="building-spine" aria-label="Vertical building floor indicator">
-              <div class="spine-track" id="spineTrack">
-                <div class="spine-cab" id="spineCab" aria-hidden="true"></div>
-                <!-- Floor nodes injected by JS -->
-              </div>
-            </aside>
-
-            <!-- Right: Instrument Readout + Large Destination Controls -->
-            <div class="console-main">
-              <!-- Instrument Readout -->
-              <div class="instrument-panel">
-                <div class="inst-floor">
-                  <span class="eyebrow" data-i18n="currentFloor">Current Floor</span>
-                  <div class="inst-readout">
-                    <span class="floor-num" id="homeFloorValue">G</span>
-                    <div class="dir-stack" aria-hidden="true">
-                      <span class="dir-arrow" id="dialUpChevron">▲</span>
-                      <span class="dir-arrow" id="dialDownChevron">▼</span>
-                    </div>
-                  </div>
-                </div>
-                <div class="inst-meta">
-                  <div class="status-pill" id="homeStatusPill">
-                    <span class="pulse-dot" aria-hidden="true"></span>
-                    <span id="homeStatusText" data-i18n="statusIdle">Idle</span>
-                  </div>
-                  <div class="door-readout">
-                    <span data-i18n="doors">Doors</span>: <strong id="homeDoorBadge" data-i18n="doorClosed">Closed</strong>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Large Accessible Destination Pad -->
-              <div class="dest-header">
-                <span class="section-title" data-i18n="selectFloorTitle">Destinations</span>
-                <button type="button" id="clearQueueBtn" class="text-link hidden" data-i18n="clearQueue">Clear</button>
-              </div>
-              <div class="floor-grid" id="floorGrid" role="group" aria-label="Select destination floor"></div>
+        <!-- 2. Automatic Weight & Passenger Count Capacity Monitoring -->
+        <div class="compact-card">
+          <div class="row-between">
+            <span class="label-xs" data-i18n="capacityTitle">Automatic Load &amp; Count</span>
+            <span class="cap-tag" id="capBadge">Normal • Sim.</span>
+          </div>
+          <div class="cap-grid">
+            <div class="cap-item">
+              <span class="label-xs" data-i18n="detectedWeight">Weight</span>
+              <strong id="detectedWeightValue">0 / 600 kg</strong>
+            </div>
+            <div class="cap-item">
+              <span class="label-xs" data-i18n="passengersLabel">Passengers</span>
+              <strong id="passengerCountValue">0 / 8</strong>
+            </div>
+            <div class="cap-item">
+              <span class="label-xs" data-i18n="remainingCap">Remaining</span>
+              <strong id="remainingCapValue">600 kg</strong>
             </div>
           </div>
-
-          <!-- Door, Direction & Dedicated Voice Assist Bar -->
-          <div class="console-actions">
-            <div class="action-row">
-              <button type="button" id="homeUpBtn" class="ctrl-btn dir-btn">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-                <span data-i18n="callUp">Up</span>
-              </button>
-              <button type="button" id="homeDownBtn" class="ctrl-btn dir-btn">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
-                <span data-i18n="callDown">Down</span>
-              </button>
-              <button type="button" id="openDoorBtn" class="ctrl-btn door-btn">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
-                <span data-i18n="openDoor">Open</span>
-              </button>
-              <button type="button" id="closeDoorBtn" class="ctrl-btn door-btn">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
-                <span data-i18n="closeDoor">Close</span>
-              </button>
-            </div>
-
-            <button type="button" id="consoleVoiceBtn" class="voice-assist-bar" aria-label="Open Voice Assistant and Tap Commands">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/>
-              </svg>
-              <span data-i18n="voiceAssistBtn">Voice Commands &amp; Tap Assist</span>
-            </button>
+          <div class="load-bar-track" aria-hidden="true">
+            <div class="load-bar-fill" id="loadBarFill"></div>
           </div>
-        </section>
+          <div id="capacityWarningBox" class="warn-banner hidden" role="alert"></div>
+        </div>
 
-        <!-- B. LIVE LIFT VIEW -->
-        <section id="viewStatus" class="view hidden" aria-label="Live Lift Shaft">
-          <div class="view-head">
-            <h2 data-i18n="statusTitle">Live Lift View</h2>
-            <span class="view-meta" data-i18n="shaftHint">Tap floor or drag cab</span>
+        <!-- 3. Multiple Floor Selection (Immediate Request) -->
+        <div class="compact-card">
+          <div class="row-between">
+            <span class="label-xs" data-i18n="selectDestTitle">Select Destination Floors</span>
+            <span class="selected-summary" id="tapHint" data-i18n="tapToRequest">Tap floor to request</span>
           </div>
+          <div class="floor-grid" id="floorGrid" role="group" aria-label="Select one or more destination floors"></div>
+          <!-- Dynamic ETA summary (shown only when requests are active or unavailable) -->
+          <div id="etaSummaryBox" class="eta-summary hidden" role="status"></div>
+        </div>
 
-          <div class="status-summary-row">
-            <div class="stat-block">
-              <span class="stat-label" data-i18n="direction">Status</span>
-              <strong id="statusDirValue">Idle</strong>
-            </div>
-            <div class="stat-block">
-              <span class="stat-label" data-i18n="doors">Doors</span>
-              <strong id="statusDoorValue">Closed</strong>
-            </div>
-            <div class="stat-block">
-              <span class="stat-label" data-i18n="eta">ETA</span>
-              <strong id="statusEtaValue">—</strong>
-            </div>
+        <!-- 4. Door Open & Close Controls -->
+        <div class="door-controls">
+          <button type="button" id="openDoorBtn" class="btn btn-secondary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+            <span data-i18n="openDoor">Open Door</span>
+          </button>
+          <button type="button" id="closeDoorBtn" class="btn btn-secondary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+            <span data-i18n="closeDoor">Close Door</span>
+          </button>
+        </div>
+
+        <div id="emergencyStatusBox" class="emg-status hidden" role="alert"></div>
+      </section>
+
+      <!-- Settings & Sensor Simulation Sheet (kept out of main passenger UI) -->
+      <div id="settingsModal" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+        <div class="sheet-card">
+          <div class="sheet-head">
+            <h2 id="settingsTitle" data-i18n="settingsTitle">Settings &amp; Accessibility</h2>
+            <button type="button" id="closeSettingsBtn" class="close-sheet" aria-label="Close settings">✕</button>
           </div>
-
-          <div class="building-shaft" id="buildingShaft" role="slider" tabindex="0"
-               aria-label="Interactive lift shaft, floors G to 8. Use Up and Down arrow keys to select floor."
-               aria-valuemin="0" aria-valuemax="8" aria-valuenow="0">
-            <div class="shaft-cables" aria-hidden="true"></div>
-            <div class="floor-tracks" id="floorTracks"></div>
-            <div class="lift-car" id="liftCar" role="button" tabindex="0" aria-label="Draggable lift cab">
-              <div class="car-doors">
-                <div class="door left-door"></div>
-                <div class="door right-door"></div>
-              </div>
-              <span class="car-label" id="carFloorBadge">G</span>
-            </div>
-          </div>
-        </section>
-
-        <!-- C. EMERGENCY SCREEN -->
-        <section id="viewEmergency" class="view hidden" aria-label="Emergency Assistance">
-          <div class="view-head">
-            <button type="button" id="emgBackBtn" class="back-btn" aria-label="Return to Lift Console">← <span data-i18n="back">Back</span></button>
-            <h2 data-i18n="emgTitle">Emergency SOS</h2>
-          </div>
-          <div class="emergency-layout">
-            <p class="muted-text" data-i18n="emgSub">Press and hold for 1.5 seconds to connect to Building Control.</p>
-
-            <div class="hold-wrap">
-              <div class="sos-halo" aria-hidden="true"></div>
-              <button type="button" id="emergencyBtn" class="sos-circle" aria-label="Press and hold for 1.5 seconds for emergency help">
-                <svg class="sos-ring" viewBox="0 0 120 120" aria-hidden="true">
-                  <circle class="ring-track" cx="60" cy="60" r="54" />
-                  <circle class="ring-fill" id="emergencyRing" cx="60" cy="60" r="54" />
-                </svg>
-                <span class="sos-inner">
-                  <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
-                  </svg>
-                  <span class="sos-label" data-i18n="holdSos">Hold SOS</span>
-                </span>
-              </button>
-            </div>
-
-            <div id="emgActiveBox" class="emg-active hidden" role="status">
-              <div class="emg-active-title">
-                <span class="live-rec-dot" aria-hidden="true"></span>
-                <span data-i18n="emgConnected">Control Room Connected</span>
-              </div>
-              <div class="emg-active-meta">
-                <span><span data-i18n="currentFloor">Current Floor</span>: <strong id="emgFloor">G</strong></span>
-                <span id="emgTimer" class="mono-timer">00:00</span>
-              </div>
-              <button type="button" id="endEmergencyBtn" class="ctrl-btn door-btn full-w" data-i18n="endCall">
-                End Simulated Call
-              </button>
-            </div>
-          </div>
-        </section>
-
-        <!-- D. ACCESSIBILITY SETTINGS SCREEN -->
-        <section id="viewSettings" class="view hidden" aria-label="Accessibility Settings">
-          <div class="view-head">
-            <h2 data-i18n="settingsTitle">Accessibility &amp; Settings</h2>
-          </div>
-
           <div class="settings-list">
             <div class="setting-row">
-              <span class="setting-label" data-i18n="language">Language</span>
-              <div class="segmented" role="group" aria-label="Language selection">
+              <span data-i18n="language">Language</span>
+              <div class="segmented" role="group" aria-label="Language toggle">
                 <button type="button" id="langEnBtn" class="seg-btn active">English</button>
                 <button type="button" id="langTaBtn" class="seg-btn">தமிழ்</button>
               </div>
             </div>
-
-            <div id="tamilVoiceNotice" class="voice-notice hidden" role="status" aria-live="polite">
-              <p id="tamilVoiceNoticeText" data-i18n="tamilVoiceMissing">
-                Tamil speech voice (ta-IN) is unavailable on this browser/device. Tamil text remains on screen.
-              </p>
-              <button type="button" id="useEnglishFallbackBtn" class="ctrl-btn dir-btn full-w" data-i18n="useEnglishSpeech">
-                Use English Voice Fallback
-              </button>
+            <div id="tamilVoiceNotice" class="warn-banner hidden" role="status">
+              <span id="tamilVoiceNoticeText" data-i18n="tamilVoiceMissing">Tamil speech voice (ta-IN) is unavailable on this device.</span>
             </div>
-
             <label class="setting-row">
-              <span class="setting-label" data-i18n="spokenFeedback">Voice Announcements</span>
+              <span data-i18n="spokenFeedback">Voice Announcements</span>
               <input type="checkbox" id="speechToggle" class="ios-switch" checked />
             </label>
-
-            <div class="setting-col">
-              <span class="setting-label" data-i18n="speechSpeed">Speech Speed</span>
-              <div class="segmented full-seg" role="group" aria-label="Speech speed selection">
-                <button type="button" class="speed-btn active" data-rate="0.78" data-i18n="speedSlow">Slow</button>
-                <button type="button" class="speed-btn" data-rate="0.88" data-i18n="speedNormal">Normal</button>
-                <button type="button" class="speed-btn" data-rate="1.00" data-i18n="speedFast">Comfortable</button>
-              </div>
-            </div>
-
             <label class="setting-row">
-              <span class="setting-label" data-i18n="seniorMode">Large-Text Senior Mode</span>
+              <span data-i18n="seniorMode">Large-Text Senior Mode</span>
               <input type="checkbox" id="seniorToggle" class="ios-switch" />
             </label>
-
             <label class="setting-row">
-              <span class="setting-label" data-i18n="highContrast">High Contrast Mode</span>
+              <span data-i18n="highContrast">High Contrast Mode</span>
               <input type="checkbox" id="contrastToggle" class="ios-switch" />
             </label>
-
             <label class="setting-row">
-              <span class="setting-label" data-i18n="reducedMotion">Reduced Motion</span>
+              <span data-i18n="reducedMotion">Reduced Motion</span>
               <input type="checkbox" id="motionToggle" class="ios-switch" />
             </label>
-
             <label class="setting-row">
-              <span class="setting-label" data-i18n="maintenanceMode">Maintenance Mode</span>
+              <span data-i18n="maintenanceMode">Maintenance / Fault Mode</span>
               <input type="checkbox" id="maintToggle" class="ios-switch" />
             </label>
-
-            <button type="button" id="openVoiceBtn" class="setting-action">
-              <span data-i18n="voiceCommands">Voice Commands &amp; Tap Alternatives</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
-            </button>
-
-            <button type="button" id="openGuideBtn" class="setting-action">
-              <span data-i18n="quickGuide">First-Time Quick Guide</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
-            </button>
           </div>
-        </section>
-      </div>
-
-      <!-- Bottom Navigation -->
-      <nav class="bottom-nav" role="tablist" aria-label="Main navigation">
-        <button type="button" role="tab" class="nav-tab active" data-view="Control" aria-selected="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
-          </svg>
-          <span data-i18n="navControl">Console</span>
-        </button>
-        <button type="button" role="tab" class="nav-tab" data-view="Status" aria-selected="false">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/>
-          </svg>
-          <span data-i18n="navShaft">Live Lift</span>
-        </button>
-        <button type="button" role="tab" class="nav-tab" data-view="Settings" aria-selected="false">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-          </svg>
-          <span data-i18n="navSettings">Settings</span>
-        </button>
-      </nav>
-
-      <!-- Voice Command & Tap Alternatives Sheet -->
-      <div id="voiceModal" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="voiceTitle">
-        <div class="sheet-card">
-          <div class="sheet-head">
-            <h2 id="voiceTitle" data-i18n="voiceTitle">Voice &amp; Tap Assist</h2>
-            <button type="button" class="close-sheet" data-close="voiceModal" aria-label="Close voice commands">✕</button>
+          <div class="sim-controls-box">
+            <span class="label-xs">Simulated Sensor Controls (Dev / Testing)</span>
+            <div class="sim-btn-row">
+              <button type="button" class="btn btn-ghost sim-add-btn" data-kg="75">+1 Person (75kg)</button>
+              <button type="button" id="simRemoveBtn" class="btn btn-ghost">-1 Person</button>
+              <button type="button" id="simResetBtn" class="btn btn-ghost">Reset</button>
+            </div>
           </div>
-          <p id="voiceStatusText" class="muted-text" data-i18n="voiceHint">Tap Mic and speak, or use any tap alternative below:</p>
-          <button type="button" id="startMicBtn" class="ctrl-btn primary-fill full-w">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/>
-            </svg>
-            <span data-i18n="startListening">Start Listening</span>
-          </button>
-          <div class="chip-grid">
-            <button type="button" class="cmd-chip" data-cmd="ground">Ground Floor</button>
-            <button type="button" class="cmd-chip" data-cmd="floor 3">Go to Floor 3</button>
-            <button type="button" class="cmd-chip" data-cmd="floor 6">Go to Floor 6</button>
-            <button type="button" class="cmd-chip" data-cmd="floor 8">Go to Floor 8</button>
-            <button type="button" class="cmd-chip" data-cmd="open">Open Door</button>
-            <button type="button" class="cmd-chip" data-cmd="close">Close Door</button>
-            <button type="button" class="cmd-chip" data-cmd="current floor">Current Floor</button>
-            <button type="button" class="cmd-chip" data-cmd="emergency">Emergency</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- First-Time Guide Sheet -->
-      <div id="guideModal" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
-        <div class="sheet-card">
-          <div class="sheet-head">
-            <h2 id="guideTitle" data-i18n="quickGuide">Quick Guide</h2>
-            <button type="button" class="close-sheet" data-close="guideModal" aria-label="Close quick guide">✕</button>
-          </div>
-          <ul class="guide-points">
-            <li data-i18n="guide1">Use the large floor buttons or the left building spine to select any floor (G–8).</li>
-            <li data-i18n="guide2">Slow, uninterrupted voice announcements confirm every selection, movement, and arrival.</li>
-            <li data-i18n="guide3">Safety Lock: The lift never moves while doors are open.</li>
-            <li data-i18n="guide4">Open Settings for Speech Speed, Tamil, Senior Mode, and High Contrast Mode.</li>
-          </ul>
-          <button type="button" id="dismissGuideBtn" class="ctrl-btn primary-fill full-w" data-i18n="gotIt">Get Started</button>
         </div>
       </div>
     </main>
