@@ -1,13 +1,13 @@
 # Smart Lift
 
-A standalone, mobile-first (390px) frontend prototype for vertical lift operation, built with plain HTML, CSS, and JavaScript using relative paths only.
+A standalone, mobile-first (390px) frontend prototype for vertical lift simulation, built with plain HTML, CSS, and JavaScript using relative paths only. Open `index.html` directly in a browser to run.
 
 ## Features
-- **Interactive Building Shaft (G–8):** Tap any floor or drag the lift car directly along the shaft.
-- **Hall Calls & Cabin Status:** Up/Down hall call selector, live floor, direction, ETA, and floor queue.
-- **Door Safety Interlock:** The lift car will never move while doors are open.
-- **Press-and-Hold SOS:** 1.5-second hold emergency button with progress ring and simulated 2-way control-room call.
-- **Maintenance Mode:** Locks normal dispatch with clear status banners.
-- **Accessibility:** Large-text senior mode, high contrast, reduced motion, English/Tamil toggle, voice commands with tap fallback, spoken feedback, ARIA labels, keyboard navigation, >=48px touch targets, and a first-time guide.
-
-
+- **Live Lift Shaft (G–8) beside Floor Buttons:** Displays the lift car gliding smoothly at 3 seconds per floor with a direction arrow (`↑`/`↓`), current floor badge, visible sliding doors, and markers on all requested floors.
+- **Stop Sequence & Door Controls:** At each requested floor the doors open (2 s), wait (5 s live countdown), and close (2 s) before continuing. **Open Door** restarts the 5 s wait (or re-opens closing doors); **Close Door** ends the wait early unless overloaded or in maintenance.
+- **Multi-Floor Scheduling (Direction First):** Select multiple floors at once. Requests are served in the current travel direction first before reversing.
+- **Live Countdown ETAs:** Each selected floor displays an estimated arrival time updated every second using the same timing constants as the animation (`ANIM_TIMING`), accounting for remaining door/wait time, travel time, and earlier stops. Shown in English or Tamil.
+- **Load & Passenger Limit Simulation:** Safety limit of **600 kg** or **8 persons**. Demo buttons (`+1 (75kg)`, `-1 Person`, `Reset`) sit on the main screen under **Simulation** and are enabled only when doors are open. If overloaded at a stop, doors remain open, countdown pauses, and the lift will not move until load is reduced, at which point it resumes automatically.
+- **Simulated Emergency Call:** One tap on the phone button opens a clearly labelled **Simulated emergency call** screen with `calling`, `connected` (with live timer), and **End Call** states. No real phone call or external alert is placed.
+- **Maintenance Mode:** Available in Settings. Pauses motion/doors while keeping pending requests intact, and resumes pending requests when turned off.
+- **Accessibility & Language:** English / Tamil (`தமிழ்`) toggle, optional voice announcements (with notice when `ta-IN` voice is unavailable), Large-Text Senior Mode, High Contrast Mode, Reduced Motion, keyboard focus rings, ARIA labels, and >=48px buttons.

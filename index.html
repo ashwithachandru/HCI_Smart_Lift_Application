@@ -16,9 +16,7 @@
       <header class="top-bar">
         <div class="brand">
           <div class="brand-badge" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="4" y="2" width="16" height="20" rx="3"/><path d="M9 10l3-3 3 3M9 14l3 3 3-3"/>
-            </svg>
+            <img src="assets/lift-emblem.svg" alt="" width="24" height="24" />
           </div>
           <div>
             <h1 data-i18n="appTitle">Smart Lift</h1>
@@ -34,7 +32,7 @@
               <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
             </svg>
           </button>
-          <button type="button" id="emergencyCallBtn" class="emg-circle-btn" aria-label="Emergency Contact — Connect to Maintenance Team" title="Emergency Contact">
+          <button type="button" id="emergencyCallBtn" class="emg-circle-btn" aria-label="Simulated Emergency Call" title="Simulated Emergency Call">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
             </svg>
@@ -47,16 +45,16 @@
         <span id="alertText"></span>
       </div>
 
-      <!-- Single Compact Mobile Home Screen -->
+      <!-- Main Screen -->
       <section class="home-content" id="viewHome" aria-label="Smart Lift Controls">
-        <!-- 1. Current Lift Information -->
+        <!-- 1. Live Status Strip -->
         <div class="compact-card info-strip">
           <div class="info-cell">
             <span class="label-xs" data-i18n="currentFloor">Floor</span>
             <strong class="floor-big" id="homeFloorValue">G</strong>
           </div>
           <div class="info-cell">
-            <span class="label-xs" data-i18n="direction">Direction</span>
+            <span class="label-xs" data-i18n="direction">Dir</span>
             <strong id="homeDirValue" data-i18n="dirIdle">Idle</strong>
           </div>
           <div class="info-cell">
@@ -65,15 +63,15 @@
           </div>
           <div class="info-cell">
             <span class="label-xs" data-i18n="doors">Doors</span>
-            <strong id="homeDoorValue" data-i18n="doorClosed">Door Closed</strong>
+            <strong id="homeDoorValue" data-i18n="doorClosed">Closed</strong>
           </div>
         </div>
 
-        <!-- 2. Automatic Weight & Passenger Count Capacity Monitoring -->
-        <div class="compact-card">
+        <!-- 2. Automatic Weight & Passenger Count Monitoring -->
+        <div class="compact-card cap-card">
           <div class="row-between">
             <span class="label-xs" data-i18n="capacityTitle">Automatic Load &amp; Count</span>
-            <span class="cap-tag" id="capBadge">Normal • Sim.</span>
+            <span class="cap-tag" id="capBadge">Normal</span>
           </div>
           <div class="cap-grid">
             <div class="cap-item">
@@ -81,11 +79,11 @@
               <strong id="detectedWeightValue">0 / 600 kg</strong>
             </div>
             <div class="cap-item">
-              <span class="label-xs" data-i18n="passengersLabel">Passengers</span>
+              <span class="label-xs" data-i18n="passengersLabel">Persons</span>
               <strong id="passengerCountValue">0 / 8</strong>
             </div>
             <div class="cap-item">
-              <span class="label-xs" data-i18n="remainingCap">Remaining</span>
+              <span class="label-xs" data-i18n="remainingCap">Left</span>
               <strong id="remainingCapValue">600 kg</strong>
             </div>
           </div>
@@ -95,18 +93,40 @@
           <div id="capacityWarningBox" class="warn-banner hidden" role="alert"></div>
         </div>
 
-        <!-- 3. Multiple Floor Selection (Immediate Request) -->
-        <div class="compact-card">
+        <!-- 3. Lift Shaft (G–8) BESIDE Floor Buttons + Live ETAs -->
+        <div class="compact-card shaft-floor-card">
           <div class="row-between">
-            <span class="label-xs" data-i18n="selectDestTitle">Select Destination Floors</span>
-            <span class="selected-summary" id="tapHint" data-i18n="tapToRequest">Tap floor to request</span>
+            <span class="label-xs" data-i18n="selectDestTitle">Shaft &amp; Floors</span>
+            <span class="selected-summary" id="doorWaitBadge" data-i18n="tapToRequest">Tap floor to request</span>
           </div>
-          <div class="floor-grid" id="floorGrid" role="group" aria-label="Select one or more destination floors"></div>
-          <!-- Dynamic ETA summary (shown only when requests are active or unavailable) -->
-          <div id="etaSummaryBox" class="eta-summary hidden" role="status"></div>
+          <div class="shaft-split">
+            <!-- Left: Animated Lift Shaft G–8 -->
+            <div class="lift-shaft-wrap" aria-label="Live lift shaft floors G to 8">
+              <div class="lift-shaft" id="liftShaft">
+                <div class="shaft-floors" id="shaftFloors"></div>
+                <div class="lift-car" id="liftCar" style="bottom: 0%;" aria-hidden="true">
+                  <div class="car-hud">
+                    <span class="car-arrow" id="carArrow">●</span>
+                    <span class="car-fl" id="carFloorBadge">G</span>
+                  </div>
+                  <div class="car-door-frame">
+                    <div class="car-interior"></div>
+                    <div class="car-door-leaf left" id="carDoorLeft"></div>
+                    <div class="car-door-leaf right" id="carDoorRight"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Floor Buttons + Per-Floor Countdown ETA -->
+            <div class="floor-side">
+              <div class="floor-grid" id="floorGrid" role="group" aria-label="Select one or more destination floors"></div>
+              <div id="etaSummaryBox" class="eta-summary" role="status" aria-live="polite"></div>
+            </div>
+          </div>
         </div>
 
-        <!-- 4. Door Open & Close Controls -->
+        <!-- 4. Door Controls -->
         <div class="door-controls">
           <button type="button" id="openDoorBtn" class="btn btn-secondary">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
@@ -118,10 +138,40 @@
           </button>
         </div>
 
-        <div id="emergencyStatusBox" class="emg-status hidden" role="alert"></div>
+        <!-- 5. Demo Load Controls on Main Screen (Labelled "Simulation") -->
+        <div class="compact-card sim-card" aria-labelledby="simHeading">
+          <div class="row-between">
+            <span class="label-xs" id="simHeading" data-i18n="simLabel">Simulation</span>
+            <span class="sim-hint" id="simDoorHint" data-i18n="simOpenDoorsHint">Open doors to change load</span>
+          </div>
+          <div class="sim-btn-row">
+            <button type="button" class="btn btn-ghost sim-add-btn" id="simAddBtn" data-kg="75" data-i18n="simAddPerson">+1 (75kg)</button>
+            <button type="button" id="simRemoveBtn" class="btn btn-ghost" data-i18n="simRemovePerson">-1 Person</button>
+            <button type="button" id="simResetBtn" class="btn btn-ghost" data-i18n="simReset">Reset</button>
+          </div>
+        </div>
       </section>
 
-      <!-- Settings & Sensor Simulation Sheet (kept out of main passenger UI) -->
+      <!-- Simulated Emergency Call Screen -->
+      <div id="emergencyModal" class="sheet-backdrop emg-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="emgCallTitle">
+        <div class="emg-screen-card">
+          <span class="emg-sim-pill" data-i18n="emgSimBadge">SIMULATION ONLY — NOT A REAL CALL</span>
+          <div class="emg-avatar" id="emgPulseRing" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+            </svg>
+          </div>
+          <h2 id="emgCallTitle" data-i18n="emgScreenTitle">Simulated emergency call</h2>
+          <p class="emg-state-text" id="emgCallStateText">Calling maintenance desk…</p>
+          <div class="emg-timer" id="emgCallTimer">00:00</div>
+          <p class="emg-disclaimer" data-i18n="emgDisclaimer">
+            This prototype only simulates the intercom flow. No real phone call or emergency alert is made.
+          </p>
+          <button type="button" id="endCallBtn" class="btn btn-emergency full-w" data-i18n="endCallBtn">End Call</button>
+        </div>
+      </div>
+
+      <!-- Settings & Accessibility Sheet -->
       <div id="settingsModal" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
         <div class="sheet-card">
           <div class="sheet-head">
@@ -159,14 +209,6 @@
               <span data-i18n="maintenanceMode">Maintenance / Fault Mode</span>
               <input type="checkbox" id="maintToggle" class="ios-switch" />
             </label>
-          </div>
-          <div class="sim-controls-box">
-            <span class="label-xs">Simulated Sensor Controls (Dev / Testing)</span>
-            <div class="sim-btn-row">
-              <button type="button" class="btn btn-ghost sim-add-btn" data-kg="75">+1 Person (75kg)</button>
-              <button type="button" id="simRemoveBtn" class="btn btn-ghost">-1 Person</button>
-              <button type="button" id="simResetBtn" class="btn btn-ghost">Reset</button>
-            </div>
           </div>
         </div>
       </div>
